@@ -1,111 +1,72 @@
-# New Project
-# 🔐 CyberGuard Pro: Enterprise IAM Hardening & Zero Trust Enforcement
+# 🛡️ CyberGuard Pro
 
-**Live Demo:** [View Project Live](https://kzmkgrouf78p29eh6alv.lite.vusercontent.net/)
+**A local IAM review lab for privileged users, workloads and AI agents.**
 
----
+[▶ Open the interactive lab](https://satenderkumar3024.github.io/CyberGuard-Pro-Enterprise-IAM-Hardening-Zero-Trust-Enforcement/) · [AI skill](docs/skills/cyberguard/SKILL.md) · [Security policy](SECURITY.md)
 
-## 📌 Overview
+Start with the Azure AI agent. The sample has **4 safeguards met, 3 gaps and 2 unknowns**. Change the three gaps to Met. The result changes from BLOCK to REVIEW because two safeguards still need evidence.
 
-**CyberGuard Pro** is a security-first implementation designed to harden Identity and Access Management (IAM) across AWS and Azure environments. It enforces **least-privilege access**, **Zero Trust principles**, and **regulatory compliance (NIST 800-53)** — reducing access-related cloud vulnerabilities by **30%**.
+```mermaid
+flowchart TD
+  A[Dashboard] --> C[Local review engine]
+  B[CLI or AI skill] --> C
+  C --> D{Confirmed gap?}
+  D -->|Yes| E[BLOCK]
+  D -->|No| F{Missing evidence?}
+  F -->|Yes| G[REVIEW]
+  F -->|No| H[CHECKS MET]
+  style E fill:#92263e,color:#fff
+  style G fill:#facc66,color:#132235
+  style H fill:#096b57,color:#fff
+  style C fill:#354db0,color:#fff
+```
 
----
+| Identity | Evidence beyond ownership, scoped permissions, short sessions and audit events |
+|---|---|
+| 🔵 Privileged user | Phishing-resistant MFA and time-limited elevation |
+| 🟣 Workload | Dedicated identity and restricted trust |
+| 🟢 AI agent | Workload safeguards plus external tool restrictions, independent approvals and separation of untrusted content |
 
-## ⚠️ Problem → ✅ Solution Flow
+**Scope:** Answers are self-reported. Both platforms use the same local rules. The tool does not inspect cloud tenants, enforce IAM policy, certify compliance or establish actual risk reduction. A passing checklist never grants access.
 
-| Problem | Solution |
-|--------|----------|
-| Over-permissive roles across 50+ cloud assets (S3, VMs) | Role review + RBAC implementation |
-| Lack of consistent MFA and access auditing | Enforced MFA + Zero Trust |
-| Compliance gaps (NIST AC-2, AC-6, AC-17) | Mapped IAM controls to compliance requirements |
-| High operational friction with least-privilege enforcement | Maintained performance with scoped automation |
+## Run locally
 
----
+Use Node.js 22 or 24. No npm dependencies, API keys or cloud permissions are needed.
 
-## 🛠️ Key Components
+```sh
+npm test
+node docs/skills/cyberguard/cli.mjs docs/skills/cyberguard/example.json
+```
 
-### 1. IAM Audit & Role Review
-- Conducted audit of existing IAM roles across AWS and Azure
-- Identified excessive permissions and unused privileges
+The example intentionally exits **2**. For the dashboard, serve the static directory with `python -m http.server 8080 --bind 127.0.0.1 --directory docs` and open [localhost](http://127.0.0.1:8080). Export your answers and replace the example path with the downloaded JSON file.
 
-### 2. RBAC & Policy Creation
-- Created Role-Based Access Control (RBAC) mappings
-- Defined Just-In-Time and Just-Enough-Access rules for cloud operations
+| Exit | Interpretation |
+|---|---|
+| 0 | 🟢 All applicable answers true |
+| 1 | 🔴 Invalid input or read failure |
+| 2 | 🔴 At least one confirmed gap |
+| 3 | 🟠 Missing evidence without confirmed gaps |
 
-### 3. Zero Trust & MFA Enforcement
-- Integrated Multi-Factor Authentication (MFA) for all privileged accounts
-- Applied Zero Trust principles: **Verify Explicitly**, **Assume Breach**, **Least Privilege**
+## Add to an AI assistant
 
-### 4. Compliance Validation
-- Mapped IAM design to:
-  - AC-2: Automated account lifecycle management
-  - AC-6: Enforced minimum necessary permissions
-  - AC-17: Conditional access for remote sessions
+For tools supporting local SKILL.md packages, review and copy the **entire** [cyberguard folder](docs/skills/cyberguard) into the host's skill directory. For a Codex project, run from this checkout on macOS or Linux with an unused destination:
 
----
+```sh
+mkdir -p .agents/skills
+test ! -e .agents/skills/cyberguard && cp -R docs/skills/cyberguard .agents/skills/
+```
 
-## 🔐 Core Security Principles
+Start a fresh session and ask **“Use CyberGuard to review the bundled example, prioritize confirmed gaps and list missing evidence. Make no changes.”** If your client cannot run local code, run the CLI separately. Do not paste sensitive cloud data into an assistant.
 
-- **Zero Trust Architecture** – Never trust, always verify
-- **Least Privilege Access** – Users get only what they need
-- **Microsegmentation** – Divide and control access per asset
-- **MFA Everywhere** – Biometric or token-based verification
-- **Continuous Monitoring** – Real-time security state validation
+## Official guidance and local policy
 
----
+- [NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final) describes Zero Trust architecture. [SP 800-53 controls](https://csrc.nist.gov/projects/risk-management/sp800-53-controls) inform the review labels. These are partial mappings, not an assessment of full controls.
+- [AWS IAM guidance](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html) covers temporary credentials, least privilege and MFA. Review effective roles, resource policies and trust conditions separately.
+- [Microsoft Entra roles](https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/best-practices) and [workload identities](https://learn.microsoft.com/en-us/entra/workload-id/workload-identities-overview) inform the user and service checks. Review Azure resource assignments separately.
+- Severity, verdicts and AI-specific requirements are project decisions. Test remediation outside production with a rollback plan and independent approval.
 
-## 📊 Compliance Dashboard & Automation
+## Project history
 
-- Developed real-time compliance monitoring dashboard
-- Automated compliance reporting across:
-  - NIST 800-53
-  - ISO 27001
-  - GDPR
+The original Next.js design and case-study archive are preserved in [legacy](legacy/). They are excluded from the lab and its build. Prior performance percentages and endorsements are not used as evidence.
 
-> 🧠 **Result**: Reduced audit prep time by **35%** using automation and reporting APIs
-
----
-
-## 💡 Key Outcomes
-
-- 🔒 Reduced cloud identity-related vulnerabilities by **30%**
-- 📈 Improved compliance posture across multiple frameworks
-- ⚙️ Enabled secure scaling of IAM with automation and Zero Trust
-- ⏱️ Delivered in under **6 weeks**
-
----
-
-## 🧠 CISO Insight
-
-> *"This project demonstrates scalable access control at the enterprise level with real business impact. It significantly reduced our attack surface while maintaining operational efficiency."*  
-> — **Enterprise CISO**
-
----
-
-## 🔗 Project Links
-
-- **🔴 Live Project Demo:** [https://kzmkgrouf78p29eh6alv.lite.vusercontent.net/](https://kzmkgrouf78p29eh6alv.lite.vusercontent.net/)
-- **📥 Download Case Study:** *Coming Soon*
-- **📅 Book a Demo / Chat:** [calendly.com/satenderkumar-analyst](https://calendly.com/satenderkumar-analyst)
-
----
-
-## 📫 Contact
-
-**Satender Kumar**  
-*Information Security Analyst — IAM | Cloud | SIEM | Compliance*
-
-- 📧 satenderkumar.analyst@gmail.com  
-- 🔗 [LinkedIn](https://www.linkedin.com/in/satender-singh2430)  
-- 🔗 [Portfolio](https://kzmkgrouf78p29eh6alv.lite.vusercontent.net/)  
-- 🗓️ [Book a Chat](https://calendly.com/satenderkumar-analyst)
-
----
-
-## 🛡️ Technologies & Standards
-
-`AWS IAM` • `Azure RBAC` • `Zero Trust Architecture` • `NIST 800-53` • `MFA (Biometric)` • `Compliance Automation` • `SIEM Integration`
-
----
-
-© 2025 Satender Kumar. All Rights Reserved.
+© Satender Kumar. All rights reserved. Contact the owner for redistribution or reuse permissions.

@@ -1,0 +1,5 @@
+{
+  "provider": "Azure", "kind": "agent",
+  "owner": true, "scoped": false, "temporary": true, "logged": null,
+  "dedicated": true, "bound": true, "tools": false, "approval": false, "untrusted": null
+}

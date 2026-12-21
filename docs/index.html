@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>CyberGuard Pro · Identity review lab</title>
+<link rel="stylesheet" href="style.css"><script type="module" src="app.mjs"></script></head>
+<body><main>
+<header><strong><svg viewBox="0 0 36 40" aria-hidden="true"><path d="M18 2L34 8V19Q34 30 18 38Q2 30 2 19V8Z" fill="#62e4cb"/><path d="M10 19l6 6 10-12" fill="none" stroke="#122433" stroke-width="4"/></svg>CyberGuard <span>Pro</span></strong><a href="https://github.com/SatenderKumar3024/CyberGuard-Pro-Enterprise-IAM-Hardening-Zero-Trust-Enforcement">GitHub &amp; install ↗</a></header>
+<p class="tag">IDENTITY LAB　/　LOCAL SIMULATION</p>
+<h1>Who should have access?</h1>
+<p>Test a privileged user, service or AI agent against a strict IAM checklist. No cloud connection or changes.</p>
+<section id="tour"><div class="row"><b id="stage"></b><button id="play">Pause tour</button></div><p id="note"></p><div id="steps"></div></section>
+<nav><label>Platform<select id="provider"><option>Azure</option><option>AWS</option></select></label>
+<label>Identity<select id="kind"><option value="agent">AI agent</option><option value="human">Privileged user</option><option value="workload">Workload</option></select></label>
+<label>Scenario<select id="scenario"><option value="risk">Access gaps</option><option value="missing">Missing evidence</option><option value="ready">All checks met</option></select></label>
+<button id="reset">Reset</button><button id="download">↓ Export JSON</button></nav>
+<div class="grid"><section><h2>Evidence checklist</h2><p>Change a finding to see how the verdict responds.</p><div id="checks"></div></section>
+<div><section aria-live="polite"><div class="row"><div><small>REVIEW RESULT</small><h2 id="verdict"></h2></div><div id="ring"></div></div><div class="row" id="counts"></div><p id="meaning"></p></section>
+<section><h2>Next actions</h2><div id="fixes"></div></section></div></div>
+<details><summary>How to use the AI skill and command line</summary><p>Copy the cyberguard folder into a compatible skill directory. With Node.js 22 or 24, run this inside the folder. The example deliberately exits with code 2 for confirmed gaps.</p><code>node cli.mjs example.json</code><p>Use your exported JSON as the input to reproduce a browser review. Keep real credentials out of both tools.</p><a href="skills/cyberguard/SKILL.md">Read the evidence dictionary ↗</a></details>
+<footer>Local policy guidance · No certification or authorization<br>
+<a href="https://csrc.nist.gov/pubs/sp/800/207/final">NIST Zero Trust</a> · <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html">AWS IAM</a> · <a href="https://learn.microsoft.com/en-us/entra/identity/role-based-access-control/best-practices">Microsoft Entra</a></footer>
+</main></body></html>
