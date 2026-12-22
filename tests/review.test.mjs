@@ -36,3 +36,24 @@ test('example stops automation and invalid files fail closed',()=>{
   assert.equal(JSON.parse(result.stdout).gaps,3);
   assert.equal(run('package.json').status,1);
 });
+
+import {parseEvidence} from '../docs/skills/cyberguard/review.mjs';
+test('evidence parser rejects ambiguous, oversized and malformed files',()=>{
+  const valid='{"provider":"AWS","kind":"agent","tools":false}';
+  assert.equal(parseEvidence(Buffer.from(valid)).tools,false);
+  for(const raw of [valid.replace('false','false,"tools":true'),
+      valid.replace('false','false,"t\\u006fols":true'),
+      valid+' '.repeat(16384),valid+'{}','[]','null']){
+    assert.throws(()=>parseEvidence(Buffer.from(raw)));
+  }
+  assert.throws(()=>parseEvidence(Buffer.from([0xff])));
+});
+test('provider-specific evidence includes all applicable safeguards',()=>{
+  for(const provider of ['AWS','Azure']){
+    for(const kind of ['human','agent','workload']){
+      const checks=review({kind,provider}).results;
+      assert.ok(checks.every(x=>x.evidence?.length>20));
+      assert.match(checks.find(x=>x.id==='logged').evidence,provider==='AWS'?/CloudTrail/:/Activity Log/);
+    }
+  }
+});

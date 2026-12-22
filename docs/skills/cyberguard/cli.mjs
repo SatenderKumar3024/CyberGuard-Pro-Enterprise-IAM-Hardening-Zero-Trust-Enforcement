@@ -1,12 +1,12 @@
 import {readFileSync,statSync} from 'node:fs';
-import {review} from './review.mjs';
+import {review,parseEvidence} from './review.mjs';
 
 try {
   const path=process.argv[2];
   if(process.argv.length!==3) throw Error();
   const file=statSync(path);
   if(!file.isFile()||file.size>16384) throw Error();
-  const report=review(JSON.parse(readFileSync(path,'utf8')));
+  const report=review(parseEvidence(readFileSync(path)));
   console.log(JSON.stringify(report,null,2));
   process.exitCode=report.gaps?2:report.unknown?3:0;
 } catch {

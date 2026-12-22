@@ -20,4 +20,4 @@ description: Review sanitized AWS or Azure privileged human, workload or AI agen
 | workload and agent | dedicated (unique non-human identity), bound (restricted trust relationship) |
 | agent only | tools (external allowlist with argument checks), approval (independent approval for consequential actions), untrusted (retrieved content isolated from privileged execution) |
 
-This local rubric uses NIST control identifiers as review pointers. It cannot validate the truth of inputs or compute cloud permissions. JSON parsing uses the last duplicate key, so normalize and validate evidence upstream. No network or external packages required.
+This local rubric uses NIST control identifiers as review pointers. It cannot validate the truth of inputs or compute cloud permissions. The CLI rejects duplicate keys, invalid UTF-8 and unsupported fields. No network or external packages required.

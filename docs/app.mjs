@@ -1,4 +1,4 @@
-import {review, applicable} from './skills/cyberguard/review.mjs';
+import {review, applicable, parseEvidence, evidenceHint} from './skills/cyberguard/review.mjs';
 const $=id=>document.getElementById(id);
 function add(parent,tag,text,cls=''){
   const el=document.createElement(tag);
@@ -49,8 +49,8 @@ function render(){
   }
   if(!r.gaps&&!r.unknown) add($('fixes'),'p','Confirm the evidence with a second reviewer and schedule the next access review.');
 }
-function reset(){
-  record={provider:$('provider').value,kind:$('kind').value};
+function reset(input){
+  record=input || {provider:$('provider').value,kind:$('kind').value};
   const scenario=$('scenario').value;
   $('checks').replaceChildren();
   for(const x of applicable(record.kind)){
@@ -59,29 +59,55 @@ function reset(){
     add(name,'small',x.control+' · '+x.severity.toUpperCase());
     const select=add(row,'select','');
     for(const title of ['Met','Gap','Unknown'])add(select,'option',title);
-    select.selectedIndex=scenario==='ready'?0:scenario==='missing'?2:
+    select.selectedIndex=input?(input[x.id]===true?0:input[x.id]===false?1:2):scenario==='ready'?0:scenario==='missing'?2:
       ['scoped','tools','approval','mfa','bound'].includes(x.id)&&!(x.id==='bound'&&record.kind==='agent')?1:
       ['logged','untrusted'].includes(x.id)?2:0;
+    add(row,"div",evidenceHint(record.provider,x.id),"hint");
     function sync(){
       record[x.id]=[true,false,null][select.selectedIndex];
       select.className=['met','gap','unknown'][select.selectedIndex];
     }
     sync();
-    select.onchange=()=>{sync();$('scenario').value='custom';render()};
+    select.onchange=()=>{$("feedback").textContent="";sync();$('scenario').value='custom';render()};
   }
   render();
 }
 add($('scenario'),'option','Custom').value='custom';
 $('scenario').lastChild.disabled=true;
 for(const id of ['provider','kind','scenario'])$(id).onchange=()=>{
-  if(id==='provider'){record.provider=$('provider').value;render();return}
-  if($('scenario').value==='custom')$('scenario').value='risk';
+  $("feedback").textContent="";
+  if(id!=="scenario" && $("scenario").value==="custom"){
+    $("scenario").value="missing";
+    $("feedback").textContent="New review. Previous evidence cleared for this platform or identity.";
+  }
   reset();
 };
-$('reset').onclick=()=>{$('scenario').value='risk';reset()};
+$('reset').onclick=()=>{$("feedback").textContent="";$("scenario").value="risk";reset()};
 $('download').onclick=()=>{
   const a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}));
   a.download='cyberguard-evidence.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 reset();show();
+$('upload').onchange=async event=>{
+  const file=event.target.files[0];
+  if(!file)return;
+  try{
+    if(file.size>16384)throw Error();
+    const data=parseEvidence(await file.arrayBuffer());
+    $('provider').value=data.provider;
+    $('kind').value=data.kind;
+    $('scenario').value='custom';
+    reset(data);
+    $('feedback').textContent='Evidence loaded locally. Review the answers below.';
+  }catch{
+    $('feedback').textContent='Import rejected. Previous answers unchanged. Use one valid evidence file up to 16 KiB.';
+  }finally{
+    event.target.value='';
+  }
+};
+$('report').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(review(record),null,2)],{type:'application/json'}));
+  a.download='cyberguard-findings.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};

@@ -17,3 +17,4 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm run build
+      - run: python3 scripts/package_skill.py --check
